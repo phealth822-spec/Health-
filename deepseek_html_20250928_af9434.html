@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purvanchal Foundation - ID Card Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --blue: #0b3b8c;
+            --light-blue: #3b82f6;
+            --purple: #8b5cf6;
+        }
+
+        body {
+            background: linear-gradient(135deg, 
+                rgba(255, 153, 51, 0.15) 0%, 
+                rgba(255, 255, 255, 0.25) 50%, 
+                rgba(19, 136, 8, 0.15) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .bubble-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .bubble-input {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        .bubble-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 
+                0 4px 16px rgba(59, 130, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .bubble-btn {
+            background: linear-gradient(135deg, var(--light-blue), var(--purple));
+            color: white;
+            border-radius: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+            padding: 12px 24px;
+        }
+
+        .bubble-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+        }
+
+        .bubble-btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+
+        .bubble-btn-secondary:hover {
+            box-shadow: 0 6px 18px rgba(107, 114, 128, 0.4);
+        }
+
+        .id-card {
+            width: 340px;
+            height: 520px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            background: white;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .id-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--saffron), var(--white), var(--green));
+            height: 100px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .card-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-right: 15px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .photo-container {
+            width: 130px;
+            height: 150px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto 15px;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .detail-label {
+            width: 40%;
+            font-weight: 600;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            width: 60%;
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 15px;
+        }
+
+        .card-footer {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .watermark {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0.1;
+            font-size: 80px;
+            font-weight: 900;
+            color: #1f2937;
+            transform: rotate(-15deg);
+            pointer-events: none;
+        }
+
+        .flag-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background: linear-gradient(135deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            border-radius: 24px;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #9ca3af;
+            background: #f3f4f6;
+        }
+
+        .photo-placeholder i {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .print-section {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-section, .print-section * {
+                visibility: visible;
+            }
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: block;
+            }
+            .id-card {
+                break-inside: avoid;
+                box-shadow: none;
+                margin-bottom: 20px;
+            }
+        }
+
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            }
+            to {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+            }
+        }
+    </style>
+</head>
+<body class="py-8 px-4">
+    <div class="flag-decoration"></div>
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3">Purvanchal Foundation</h1>
+            <p class="text-xl text-gray-600">ID Card Generator</p>
+            <div class="w-24 h-1 bg-gradient-to-r from-orange-500 to-green-600 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Form Panel -->
+            <div class="lg:w-1/2">
+                <div class="bubble-card p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-id-card mr-3 text-blue-500"></i>
+                        Member Information
+                    </h2>
+                    
+                    <form id="cardForm" onsubmit="return false;">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">NGO Name</label>
+                                <input type="text" id="ngoName" value="Purvanchal Foundation" 
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Registration No.</label>
+                                <input type="text" id="regNo" value="202401042002806" readonly
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none bg-gray-100">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">PAN No.</label>
+                                <input type="text" id="panNo" value="202401042002806" readonly
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none bg-gray-100">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Designation</label>
+                                <input type="text" id="designation" placeholder="e.g. Volunteer / Manager" 
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Full Name</label>
+                                <input type="text" id="fullName" placeholder="Member full name" 
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Father's / Guardian Name</label>
+                                <input type="text" id="fatherName" placeholder="Father / Guardian" 
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Age</label>
+                                <input type="number" id="age" min="0" 
+                                    class="bubble-input w-full py-3 px-4 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Sex</label>
+                                <select id="sex" class="bubble-input w-full py-3 px-4 focus:outline-none">
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Address</label>
+                            <textarea id="address" placeholder="Residential address" rows="3"
+                                class="bubble-input w-full py-3 px-4 focus:outline-none"></textarea>
+                        </div>
+                        
+                        <div class="mb-8">
+                            <label class="block text-gray-700 font-medium mb-2">Member Photo</label>
+                            <div class="flex items-center gap-4">
+                                <input type="file" id="photoInput" accept="image/*" 
+                                    class="bubble-input flex-1 py-3 px-4 focus:outline-none">
+                                <button type="button" id="updatePreview" class="bubble-btn py-3 px-6">
+                                    <i class="fas fa-sync-alt mr-2"></i> Update
+                                </button>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-2">Recommended: Square image or passport-style photo</p>
+                        </div>
+                        
+                        <div class="bubble-card p-6 mb-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                                <i class="fas fa-print mr-2 text-blue-500"></i>
+                                A4 Printing Options
+                            </h3>
+                            <div class="flex flex-wrap gap-4 items-center">
+                                <button type="button" id="autoFitBtn" class="bubble-btn bubble-btn-secondary py-2 px-4">
+                                    <i class="fas fa-magic mr-2"></i> Auto Fit to A4
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-700">Columns:</span>
+                                    <input type="number" id="cols" value="2" min="1" 
+                                        class="bubble-input w-16 py-2 px-3 text-center focus:outline-none">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-700">Rows:</span>
+                                    <input type="number" id="rows" value="3" min="1" 
+                                        class="bubble-input w-16 py-2 px-3 text-center focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-4">
+                            <button type="button" id="downloadSingle" class="bubble-btn py-3 px-6 flex-1 min-w-[200px]">
+                                <i class="fas fa-download mr-2"></i> Download Single Card
+                            </button>
+                            <button type="button" id="downloadA4" class="bubble-btn py-3 px-6 flex-1 min-w-[200px]">
+                                <i class="fas fa-file-download mr-2"></i> Download A4 Sheet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="bubble-card p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center">
+                        <i class="fas fa-info-circle mr-2 text-blue-500"></i>
+                        Instructions
+                    </h3>
+                    <ul class="text-gray-600 space-y-2">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            Fill in all member details and upload a photo
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            Click "Update" to refresh the preview
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            Download single card or A4 sheet with multiple cards
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mr-2 mt-1"></i>
+                            Print the A4 sheet using "Actual Size" for correct dimensions
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Preview Panel -->
+            <div class="lg:w-1/2">
+                <div class="bubble-card p-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-eye mr-3 text-blue-500"></i>
+                        ID Card Preview
+                    </h2>
+                    
+                    <div class="flex justify-center mb-8">
+                        <div class="id-card glow">
+                            <div class="card-header">
+                                <div class="card-logo">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-orange-500 to-green-600 flex items-center justify-center text-white font-bold text-lg">
+                                        PF
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 id="orgNamePreview" class="text-xl font-bold text-gray-800">Purvanchal Foundation</h3>
+                                    <p class="text-gray-600 text-sm">Registered NGO</p>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body">
+                                <div class="photo-container">
+                                    <div id="photoPreview" class="photo-placeholder">
+                                        <i class="fas fa-user"></i>
+                                        <span class="text-sm">Photo</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-label">Name:</div>
+                                    <div id="namePreview" class="detail-value">Full Name</div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-label">Father/Guardian:</div>
+                                    <div id="fatherPreview" class="detail-value">Father Name</div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-label">Designation:</div>
+                                    <div id="designationPreview" class="detail-value">Designation</div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-label">Age / Sex:</div>
+                                    <div id="ageSexPreview" class="detail-value">-- / --</div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-label">Address:</div>
+                                    <div id="addressPreview" class="detail-value text-sm">Address will appear here</div>
+                                </div>
+                            </div>
+                            
+                            <div class="card-footer">
+                                <div>
+                                    <div class="text-xs font-bold text-gray-700">Reg: <span id="regPreview">202401042002806</span></div>
+                                    <div class="text-xs font-bold text-gray-700">PAN: <span id="panPreview">202401042002806</span></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xs text-gray-500">ID Card</div>
+                                    <div class="text-sm font-bold text-gray-800">Purvanchal Foundation</div>
+                                </div>
+                            </div>
+                            
+                            <div class="watermark">PF</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center text-gray-600">
+                        <p><i class="fas fa-lightbulb text-yellow-500 mr-2"></i> Tip: After downloading, print using "Actual Size" for correct dimensions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="print-section" id="printSection">
+        <!-- Cards for printing will be placed here -->
+    </div>
+
+    <script>
+        // Inputs & preview wiring
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+
+        let uploadedPhotoDataUrl = null;
+        photoInput.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                uploadedPhotoDataUrl = ev.target.result;
+                // Update preview with actual image
+                photoPreview.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = uploadedPhotoDataUrl;
+                img.alt = 'Member Photo';
+                photoPreview.appendChild(img);
+            };
+            reader.readAsDataURL(f);
+        });
+
+        function updatePreview() {
+            const ngoName = document.getElementById('ngoName').value || 'Purvanchal Foundation';
+            const reg = document.getElementById('regNo').value || '202401042002806';
+            const pan = document.getElementById('panNo').value || '202401042002806';
+            const name = document.getElementById('fullName').value || 'Full Name';
+            const father = document.getElementById('fatherName').value || 'Father Name';
+            const designation = document.getElementById('designation').value || 'Designation';
+            const age = document.getElementById('age').value || '--';
+            const sex = document.getElementById('sex').value || '--';
+            const address = document.getElementById('address').value || 'Address will appear here';
+
+            document.getElementById('orgNamePreview').textContent = ngoName;
+            document.getElementById('regPreview').textContent = reg;
+            document.getElementById('panPreview').textContent = pan;
+            document.getElementById('namePreview').textContent = name;
+            document.getElementById('fatherPreview').textContent = father;
+            document.getElementById('designationPreview').textContent = designation;
+            document.getElementById('ageSexPreview').textContent = `${age} / ${sex}`;
+            document.getElementById('addressPreview').textContent = address;
+
+            // if no uploaded photo, use placeholder
+            if (!uploadedPhotoDataUrl) {
+                photoPreview.innerHTML = `
+                    <div class="photo-placeholder">
+                        <i class="fas fa-user"></i>
+                        <span class="text-sm">Photo</span>
+                    </div>
+                `;
+            }
+        }
+
+        document.getElementById('updatePreview').addEventListener('click', (e) => {
+            e.preventDefault();
+            updatePreview();
+        });
+
+        // Auto-fit button
+        document.getElementById('autoFitBtn').addEventListener('click', (e) => {
+            document.getElementById('cols').value = 3;
+            document.getElementById('rows').value = 3;
+            alert('Auto-fit set to 3 columns × 3 rows for optimal A4 printing');
+        });
+
+        // Download buttons (simulated functionality)
+        document.getElementById('downloadSingle').addEventListener('click', (e) => {
+            alert('In a full implementation, this would download the ID card as a PNG image');
+        });
+
+        document.getElementById('downloadA4').addEventListener('click', (e) => {
+            alert('In a full implementation, this would download an A4 sheet with multiple ID cards');
+        });
+
+        // Update preview when inputs change
+        const inputIds = ['ngoName', 'regNo', 'panNo', 'fullName', 'fatherName', 'designation', 'age', 'sex', 'address'];
+        inputIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', updatePreview);
+        });
+
+        // Initialize preview
+        updatePreview();
+    </script>
+</body>
+</html>
